@@ -1,8 +1,10 @@
 (module $fiber_wasmfx
   (type $ft1 (func (param i32) (result i32)))
-  (type $ft2 (func (param i32 i32) (result i32)))
   (type $ct1 (cont $ft1))
+#ifndef WASMFX_NO_CONT_BIND
+  (type $ft2 (func (param i32 i32) (result i32)))
   (type $ct2 (cont $ft2))
+#endif
 
   ;; We must make sure that there is only a single memory, so that our
   ;; load/store instructions act on the C heap, not a separate memory.
@@ -48,24 +50,42 @@
   ;; `funcref`. There is no way to downcast from `funcref` to a concrete function
   ;; reference type. Thus we cannot call `cont.new` on entries from
   ;; `$indirect_function_table` directly, but must use this trampoline instead.
+#ifdef WASMFX_NO_CONT_BIND
+  (func $wasmfx_entry_trampoline (param $arg i32) (result i32)
+#else
   (func $wasmfx_entry_trampoline (param $func_index i32) (param $arg i32) (result i32)
+#endif
     (call_indirect $indirect_function_table (type $ft1)
       (local.get $arg)
+#ifdef WASMFX_NO_CONT_BIND
+      (i32.load offset=12
+        (i32.add
+          (global.get $fiber_slots_base)
+          (i32.shl (global.get $starting_cont_index) (i32.const 4))))
+#else
       (local.get $func_index)
+#endif
     )
   )
   (elem declare func $wasmfx_entry_trampoline)
 
 
   (func $indexed_cont_new (export "wasmfx_indexed_cont_new")
+#ifndef WASMFX_NO_CONT_BIND
     (param $func_index i32)
+#endif
     (param $cont_index i32)
     (local $cont (ref $ct1))
 
+#ifdef WASMFX_NO_CONT_BIND
+    (local.set $cont
+      (cont.new $ct1 (ref.func $wasmfx_entry_trampoline)))
+#else
     (local.get $func_index)
     (cont.new $ct2 (ref.func $wasmfx_entry_trampoline))
     (cont.bind $ct2 $ct1)
     (local.set $cont)
+#endif
 
     (table.set $conts (local.get $cont_index) (local.get $cont))
   )
@@ -84,6 +104,11 @@
         ;; Retrieve the continuation and test for null
         (local.set $k (br_on_null $on_error
            (table.get $conts (local.get $cont_index))))
+#ifdef WASMFX_NO_CONT_BIND
+        ;; A fresh continuation uses this index to find its entry function.
+        ;; A continuation being resumed after a yield ignores it.
+        (global.set $starting_cont_index (local.get $cont_index))
+#endif
 
 #ifdef FIBER_WASMFX_PRESERVE_SHADOW_STACK
         ;; Cache the address of the fiber shadow-stack pointer across the

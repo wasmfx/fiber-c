@@ -43,10 +43,13 @@ static struct fiber_slot* fiber_slots = NULL;
 static uint32_t free_list_head = 0;
 static uint32_t cached_free_index = 0;
 
-#ifdef FIBER_WASMFX_PRESERVE_SHADOW_STACK
-static const size_t cont_shadow_stack_size = WASMFX_CONT_SHADOW_STACK_SIZE;
+#if defined(WASMFX_NO_CONT_BIND) || defined(FIBER_WASMFX_PRESERVE_SHADOW_STACK)
 static_assert(sizeof(void*) == 4, "fiber_slot layout requires wasm32 pointers");
 static_assert(sizeof(struct fiber_slot) == 16, "fiber_slot layout must match imports.wat.pp");
+#endif
+
+#ifdef FIBER_WASMFX_PRESERVE_SHADOW_STACK
+static const size_t cont_shadow_stack_size = WASMFX_CONT_SHADOW_STACK_SIZE;
 
 static void init_shadow_stack(cont_table_index_t table_index) {
   char* shadow_stack_bottom = malloc(cont_shadow_stack_size);
@@ -70,7 +73,11 @@ void wasmfx_grow_cont_table(uint32_t);
 
 extern
 import("wasmfx_indexed_cont_new")
+#ifdef WASMFX_NO_CONT_BIND
+void wasmfx_indexed_cont_new(cont_table_index_t);
+#else
 void wasmfx_indexed_cont_new(fiber_entry_point_t, cont_table_index_t);
+#endif
 
 extern
 import("wasmfx_indexed_resume")
@@ -139,7 +146,11 @@ fiber_t fiber_alloc(fiber_entry_point_t entry) {
   __builtin_memcpy(&fiber_slots[table_index].entry_func_index,
                    &entry,
                    sizeof(entry));
+#ifdef WASMFX_NO_CONT_BIND
+  wasmfx_indexed_cont_new(table_index);
+#else
   wasmfx_indexed_cont_new(entry, table_index);
+#endif
 
   return (fiber_t) table_index;
 }

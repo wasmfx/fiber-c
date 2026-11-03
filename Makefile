@@ -8,6 +8,9 @@ else
   SHADOW_STACK_FLAG=
 endif
 
+# Comment out to run with cont.bind, comment in to run without it.s
+SHADOW_STACK_FLAG+=-DWASMFX_NO_CONT_BIND
+
 .PHONY: all
 BENCHMARKS= hello itersum pi treesum roundrobin c10m
 SWITCH_BENCHMARKS= hello itersum treesum pi roundrobin

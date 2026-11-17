@@ -116,7 +116,6 @@ def fetch_one(data, style, benchmark, engine):
     ]
     if len(results) < 1:
         return None
-        raise ValueError(f"No data for {style} {benchmark} {engine}.")
     if len(results) > 1:
         raise ValueError(f"Too many data points for {style} {benchmark} {engine}!")
     return results[0]
@@ -188,12 +187,14 @@ bar_colors = [
 data_wasmfx_medians = data_medians[WASMFX_INDEX]
 data_asyncify_medians = data_medians[ASYNCIFY_INDEX]
 
+print(data_wasmfx_medians)
+
 # Get the chart data: divide first column by second column to obtain asyncify / wasmfx ratio
 ratio = np.divide(
     data_asyncify_medians,
     data_wasmfx_medians,
     out=np.zeros_like(data_asyncify_medians),
-    where=data_wasmfx_medians != 0,
+    where=(data_wasmfx_medians != 0) & (~np.isnan(data_wasmfx_medians)),
 )
 
 # Get the standard deviation for the ratio.

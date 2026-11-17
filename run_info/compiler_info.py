@@ -67,7 +67,6 @@ def main(arg):
             "wasicc_ver" : wasicc_ver,
             "wasicc_flags" : wasicc_flags,
             "wasmtime_ver" : wasmtime_ver,
-            "wasmtime_ver" : wasmtime_ver,
             # The commented out lines dump *all* info, which we might want at some point!
             #"wasm_opt_flags" : config["wasm_opt_flags"],
             #"asyncify_flags" : config["asyncify_flags"],

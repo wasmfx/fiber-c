@@ -35,7 +35,6 @@ def main(arg):
         json.dump({
             "wasmtime": wasmtime_ver,
             #"wasmtime_flags": config["WASMTIME_OPTIONS"],
-            "wasmtime": wasmtime_ver,
             "wizard": wizard_ver,
             #"wizard_flags": config["WIZARD_OPTIONS"],
             "d8": v8_ver,

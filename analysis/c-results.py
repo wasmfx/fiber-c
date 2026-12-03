@@ -90,20 +90,6 @@ def plot(filenames, output):
             for style in STYLES:
                 key = (engine, style, benchmark)
 
-                if (key == ("wizard", "asyncify", "c10m")):
-                    ax.text(
-                    x,
-                    0.02,                  # Vertical position
-                    "N/A",
-                    ha="center",
-                    va="bottom",
-                    fontsize=10,
-                    color="black",
-                    transform=ax.get_xaxis_transform(),
-                )
-                    x += bar_width
-                    continue
-
                 result = lookup[key]
 
                 median = result["median"]

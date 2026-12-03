@@ -3,7 +3,9 @@
 //
 // Description:
 //
-// The `rotate` kernel has three phases:
+// The `rotate` kernel is deliberately convoluted to block compiler
+// optimizations and force it to retain all the local arguments. It has three
+// phases:
 //
 // 1. It loads `ROTATE_FRAME_WORDS` values from `frame_values` onto the
 // WebAssembly operand stack. With the default 8192 words, this

@@ -40,7 +40,7 @@ def load_data(filenames):
     # benchmarks = sorted({
     #     r["parameters"]["benchmark"] for r in results
     # })
-    benchmarks = ['itersum', 'c10m', 'pi', 'treesum']
+    benchmarks = ['itersum', 'treesum', 'c10m', 'pi']
     print(f"Found {len(benchmarks)} benchmarks: {benchmarks}")
 
     lookup = {}
@@ -66,11 +66,9 @@ def plot(filenames, output):
 
     # Colors distinguish engines
     colors = {
-        engine: color
-        for engine, color in zip(
-            ENGINES,
-            plt.cm.Set2(np.linspace(0, 1, len(ENGINES)))
-        )
+        "d8": "#4477AA",
+        "wasmtime": "#F09920",
+        "wizard": "#aaaaaa",
     }
 
     n_benchmarks = len(benchmarks)

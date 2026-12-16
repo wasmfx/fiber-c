@@ -291,7 +291,12 @@ compile_info = "\n".join(
 )
 
 # Generate string containing engine info, based on the engines that were used in this run
-engine_info = "\n".join([build_info[engine] for engine in engines])
+engine_info = "\n".join(
+    [
+        build_info[engine] if engine in build_info else f"MISSING({engine})"
+        for engine in engines
+    ]
+)
 
 # Do the same for benchmark arguments
 args_info = "\n".join([bench + ": " + build_info[bench] for bench in benches])

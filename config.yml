@@ -1,5 +1,5 @@
 # List of valid engines
-ENGINES : [ "d8", "wasmtime", "wizard" ]
+ENGINES : [ "d8", "wasmtime", "wizard", "spidermonkey" ]
 
 # (Relative) paths to engines and engine-specific options
 # Wasmtime
@@ -14,6 +14,10 @@ D8_OPTIONS : "--experimental-wasm-wasmfx load.mjs --"
 WIZARD_PATH : "/wizard-engine/bin/wizeng.x86-64-linux"
 # WIZARD_OPTIONS : "--ext:stack-switching --ext:gc --stack-size=65536 --mode=jit"
 WIZARD_OPTIONS : "--ext:stack-switching --ext:gc --stack-size=65536 --mode=dyn --inline-max-depth=3"
+
+# SpiderMonkey
+SPIDERMONKEY_PATH : "/firefox/bin/js"
+SPIDERMONKEY_OPTIONS : "--wasm-compiler=optimizing -P wasm_stack_switching -m ~/benchtainer/fiber-c/spidermonkey-load.mjs --"
 
 # List of benchmarks
 BENCHMARKS_FIBER_C : [

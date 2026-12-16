@@ -32,6 +32,8 @@ runs_per_trial = 11
 
 
 def disabled(engine, benchmark, style):
+    if engine == "spidermonkey" and benchmark == "c10m":
+        return True
     return False
 
 

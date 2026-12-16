@@ -302,14 +302,29 @@ engine_info = "\n".join(
 args_info = "\n".join([bench + ": " + build_info[bench] for bench in benches])
 
 # Now put these on the lower subplot.
-ax2.text(0.5, 8, "Compilation info", weight="bold", fontsize=10)
-ax2.text(0.5, 5.5, compile_info, fontsize=9)
+baseline = 1.5
 
-ax2.text(5.5, 8, "Benchmark arguments", weight="bold", fontsize=10)
-ax2.text(5.5, 4.5, args_info, fontsize=9)
+def count_lines(s):
+    import re
+    return len(re.findall(r"\n", s)) + (0 if s.endswith("\n") else 1)
 
-ax2.text(0.5, 4, "Engine info", weight="bold", fontsize=10)
-ax2.text(0.5, 1.5, engine_info, fontsize=9)
+ax2.text(0.5, baseline, engine_info, fontsize=9)
+n = count_lines(engine_info)
+baseline += n * 0.9
+ax2.text(0.5, baseline, "Engine info", weight="bold", fontsize=10)
+
+baseline += 1.2
+ax2.text(0.5, baseline, compile_info, fontsize=9)
+n = count_lines(compile_info)
+baseline += n * 0.9
+ax2.text(0.5, baseline, "Compilation info", weight="bold", fontsize=10)
+
+baseline = 1.5
+ax2.text(5.5, baseline, args_info, fontsize=9)
+n = count_lines(args_info)
+baseline += n * 0.9
+ax2.text(5.5, baseline, "Benchmark arguments", weight="bold", fontsize=10)
+
 
 # Export figure
 if args.output:

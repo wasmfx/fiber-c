@@ -314,7 +314,9 @@ ax2.text(0.5, 1.5, engine_info, fontsize=9)
 # Export figure
 if args.output:
     (pathlib.Path(args.output) / "relative").mkdir(exist_ok=True, parents=True)
-    plt.savefig(f"{args.output}/relative/relative", bbox_inches="tight")
+    filename = f"{args.output}/relative/relative"
+    print(f"Writing {filename}")
+    plt.savefig(filename, bbox_inches="tight")
 else:
     plt.show()
 
@@ -391,14 +393,21 @@ for i, engine in enumerate(engines):
 
     # Version of the current engine being charted
     ax2.text(0.5, 4, "Engine version", weight="bold", fontsize=10)
-    ax2.text(0.5, 3, build_info[engine], fontsize=9)
+    ax2.text(
+        0.5,
+        3,
+        build_info[engine] if engine in build_info else f"MISSING({engine})",
+        fontsize=9,
+    )
 
     # Export figure
     if args.output:
-        (pathlib.Path(args.output) / "absolute_engines").mkdir(exist_ok=True, parents=True)
-        plt.savefig(
-            f"{args.output}/absolute_engines/absolute_{engine}", bbox_inches="tight"
+        (pathlib.Path(args.output) / "absolute_engines").mkdir(
+            exist_ok=True, parents=True
         )
+        filename = f"{args.output}/absolute_engines/absolute_{engine}"
+        print(f"Writing {filename}")
+        plt.savefig(filename, bbox_inches="tight")
     else:
         plt.show()
 
@@ -479,10 +488,12 @@ for i, benchmark in enumerate(benches):
 
     # Export figure
     if args.output:
-        (pathlib.Path(args.output) / "absolute_benchmarks").mkdir(exist_ok=True, parents=True)
-        plt.savefig(
-            f"{args.output}/absolute_benchmarks/absolute_{benchmark}",
-            bbox_inches="tight",
+        (pathlib.Path(args.output) / "absolute_benchmarks").mkdir(
+            exist_ok=True, parents=True
         )
+        filename = f"{args.output}/absolute_benchmarks/absolute_{benchmark}"
+        print(f"Writing {filename}")
+        plt.savefig(filename, bbox_inches="tight")
     else:
+        print("Showing plots interactively.")
         plt.show()

@@ -156,10 +156,22 @@ def array_positions(ary):
 
 nested_data = organize(data)
 data_medians = np.array(
-    [[[cell["median"] if cell is not None else np.nan for cell in row] for row in plane] for plane in nested_data]
+    [
+        [
+            [cell["median"] if cell is not None else np.nan for cell in row]
+            for row in plane
+        ]
+        for plane in nested_data
+    ]
 )
 data_stddev = np.array(
-    [[[cell["stddev"] if cell is not None else np.nan for cell in row] for row in plane] for plane in nested_data]
+    [
+        [
+            [cell["stddev"] if cell is not None else np.nan for cell in row]
+            for row in plane
+        ]
+        for plane in nested_data
+    ]
 )
 # We now have two numpy arrays whose dimensions are [style][benchmark][engine]
 

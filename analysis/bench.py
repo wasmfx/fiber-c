@@ -89,61 +89,8 @@ def get_run_info(out_dir):
     subprocess.check_call(["python3", "run_info/param_info.py", out_dir])
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument(
-        "--benchmarks",
-        nargs="*",
-        help="List of benchmarks to run (sieve, itersum, treesum)",
-        default=all_benchmarks,
-    )
-    parser.add_argument(
-        "--engines",
-        nargs="*",
-        help="List of engines to run (d8, wasmtime, wizard)",
-        default=all_engines,
-    )
-    parser.add_argument(
-        "--switch",
-        help="Run switch experiments as well (benchmarks must have a switch counterpart, e.g. itersum and itersum_switch)",
-        default=False,
-        action="store_true",
-    )
-    parser.add_argument(
-        "--output",
-        "-o",
-        help="Subdirectory to save results to. Default is `results`, e.g. bench_results/results",
-        default="results",
-    )
-    parser.add_argument(
-        "--show-output",
-        help="Ask hyperfine to --show-output, which helps for debugging",
-        action="store_true",
-    )
-    args = parser.parse_args()
 
-    # Some input validation
-    if args.switch:
-        if not set(args.benchmarks).issubset(set(switch_benchmarks)):
-            raise ValueError(
-                f"Error: invalid switch benchmark name(s). Valid options are: {', '.join(switch_benchmarks)}"
-            )
-        if not set(args.engines).issubset(set(["d8", "wizard", "wasmtime"])):
-            raise ValueError(
-                f"Error: invalid engine name(s). Valid options are: d8, wizard, wasmtime"
-            )
-    else:
-        if not set(args.benchmarks).issubset(set(all_benchmarks)):
-            raise ValueError(
-                "Error: invalid benchmark names "
-                f"{' '.join(set(args.benchmarks) - set(all_benchmarks))}"
-                f". Valid options are: {', '.join(all_benchmarks)}"
-            )
-    if not set(args.engines).issubset(set(all_engines)):
-        raise ValueError(
-            f"Error: invalid engine name(s). Valid options are: {', '.join(all_engines)}"
-        )
-
+def run_suite(args):
     path = args.output
     benchmarks_to_run = args.benchmarks
 
@@ -228,6 +175,64 @@ def main():
                 f"bench_results/{path}/charts/switch",
             ]
         )
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--benchmarks",
+        nargs="*",
+        help="List of benchmarks to run (sieve, itersum, treesum)",
+        default=all_benchmarks,
+    )
+    parser.add_argument(
+        "--engines",
+        nargs="*",
+        help="List of engines to run (d8, wasmtime, wizard)",
+        default=all_engines,
+    )
+    parser.add_argument(
+        "--switch",
+        help="Run switch experiments as well (benchmarks must have a switch counterpart, e.g. itersum and itersum_switch)",
+        default=False,
+        action="store_true",
+    )
+    parser.add_argument(
+        "--output",
+        "-o",
+        help="Subdirectory to save results to. Default is `results`, e.g. bench_results/results",
+        default="results",
+    )
+    parser.add_argument(
+        "--show-output",
+        help="Ask hyperfine to --show-output, which helps for debugging",
+        action="store_true",
+    )
+    args = parser.parse_args()
+
+    # Some input validation
+    if args.switch:
+        if not set(args.benchmarks).issubset(set(switch_benchmarks)):
+            raise ValueError(
+                f"Error: invalid switch benchmark name(s). Valid options are: {', '.join(switch_benchmarks)}"
+            )
+        if not set(args.engines).issubset(set(["d8", "wizard", "wasmtime"])):
+            raise ValueError(
+                f"Error: invalid engine name(s). Valid options are: d8, wizard, wasmtime"
+            )
+    else:
+        if not set(args.benchmarks).issubset(set(all_benchmarks)):
+            raise ValueError(
+                "Error: invalid benchmark names "
+                f"{' '.join(set(args.benchmarks) - set(all_benchmarks))}"
+                f". Valid options are: {', '.join(all_benchmarks)}"
+            )
+    if not set(args.engines).issubset(set(all_engines)):
+        raise ValueError(
+            f"Error: invalid engine name(s). Valid options are: {', '.join(all_engines)}"
+        )
+
+    run_suite(args)
 
 
 if __name__ == "__main__":

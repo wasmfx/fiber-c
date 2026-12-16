@@ -89,7 +89,6 @@ def get_run_info(out_dir):
     subprocess.check_call(["python3", "run_info/param_info.py", out_dir])
 
 
-
 def run_suite(args):
     path = args.output
     benchmarks_to_run = args.benchmarks
@@ -129,21 +128,25 @@ def run_suite(args):
             f"bench_results/{path}/charts",
         ]
     )
-    # run benchmarks to obtain runtime data
-    for benchmark in benchmarks_to_run:
-        for engine in args.engines:
-            for style in ["asyncify", "wasmfx"]:
-                if not disabled(engine, benchmark, style):
-                    run_benchmarks(
-                        [benchmark],
-                        [engine],
-                        [style],
-                        f"results_{benchmark}_{engine}_{style}",
-                        path,
-                        show_output=args.show_output,
-                    )
+
+    if args.run:
+        # run benchmarks to obtain runtime data
+        for benchmark in benchmarks_to_run:
+            for engine in args.engines:
+                for style in ["asyncify", "wasmfx"]:
+                    if not disabled(engine, benchmark, style):
+                        run_benchmarks(
+                            [benchmark],
+                            [engine],
+                            [style],
+                            f"results_{benchmark}_{engine}_{style}",
+                            path,
+                            show_output=args.show_output,
+                        )
+
     # get information about the compiler, engines, and args used for this run
     get_run_info(f"bench_results/{path}")
+
     # make runtime charts
     subprocess.check_call(
         [
@@ -207,6 +210,13 @@ def main():
         "--show-output",
         help="Ask hyperfine to --show-output, which helps for debugging",
         action="store_true",
+    )
+    parser.add_argument(
+        "--run",
+        type=bool,
+        action=argparse.BooleanOptionalAction,
+        default=True,
+        help="Do run the benchmarks; if false, just gather other info and plot existing data.",
     )
     args = parser.parse_args()
 

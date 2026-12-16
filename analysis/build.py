@@ -53,22 +53,18 @@ def generate_scripts(benchmark: str, engines: list[str]):
         for mode in ["asyncify", "wasmfx"]:
             script_name = f"{benchmark}_{engine}_{mode}.sh"
             # configure engine-specific options and script suffixes
+
+            engine_path=ENGINE_ROOT_DIR + config[engine.upper() + "_PATH"]
+            engine_options=config[engine.upper() + "_OPTIONS"] + get_extra_engine_options(engine, benchmark)
+
+            suffix="wasm"
             match engine:
                 case "wasmtime":
-                    engine_path=config["WASMTIME_PATH"]
-                    engine_options=config['WASMTIME_OPTIONS'] + get_extra_engine_options(engine, benchmark)
                     suffix="cwasm"
-                case "wizard":
-                    engine_path=config["WIZARD_PATH"]
-                    engine_options=config["WIZARD_OPTIONS"] + get_extra_engine_options(engine, benchmark)
-                    suffix="wasm"
-                case "d8":
-                    engine_path=config["D8_PATH"]
-                    engine_options=config["D8_OPTIONS"] + get_extra_engine_options(engine, benchmark)
-                    suffix="wasm"
+
             # stick this all into the script template
             content = SCRIPT_TEMPLATE.format(
-                engine_path=ENGINE_ROOT_DIR + engine_path,
+                engine_path=engine_path,
                 engine_options=engine_options,
                 benchmark=benchmark,
                 mode=mode,

@@ -7,9 +7,14 @@ import sys
 
 raw_data = []
 for file in sys.argv[1:]:
-    print("Reading", file)
-    with open(file) as f:
-        raw_data += json.load(f)
+    if file == "-":
+        print("Reading stdin")
+        raw_data += json.load(sys.stdin)
+    else:
+        print("Reading", file)
+        with open(file) as f:
+            raw_data += json.load(f)
+
 print("from json")
 print(raw_data)
 data = {}

@@ -143,6 +143,8 @@ def run_suite(args):
                             path,
                             show_output=args.show_output,
                         )
+        subprocess.check_call(["rm bench_results/results/*quantiles*.json"], shell=True)
+        subprocess.check_call(["analysis/sweep_treesum.sh"])
 
     # get information about the compiler, engines, and args used for this run
     get_run_info(f"bench_results/{path}")

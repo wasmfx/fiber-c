@@ -26,3 +26,5 @@ analysis/get_hyperfine_stats.jq $datafile > ${datafile%.json}-quantiles.json
 datafile=bench_results/results/treesum_d8_asyncify_sweep.json
 hyperfine --warmup 1 --runs 11 -L engine d8 -L style asyncify -L height $HEIGHTS "scripts/d8.sh out/treesum_asyncify.wasm {height}" --export-json $datafile
 analysis/get_hyperfine_stats.jq $datafile > ${datafile%.json}-quantiles.json
+
+jq . -s bench_results/results/*quantiles*.json | analysis/plot_stackdepth_json.py -

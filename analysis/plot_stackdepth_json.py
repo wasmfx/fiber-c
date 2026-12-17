@@ -5,6 +5,11 @@ import matplotlib.pyplot as plt
 import numpy as np
 import sys
 
+
+def tuplify(rows: list[dict], names: list[str]) -> list[tuple]:
+    return [tuple(row[name] for name in names) for row in rows]
+
+
 raw_data = []
 for file in sys.argv[1:]:
     if file == "-":
@@ -15,38 +20,30 @@ for file in sys.argv[1:]:
         with open(file) as f:
             raw_data += json.load(f)
 
-print("from json")
-print(raw_data)
-data = {}
-data["parameter_mode"] = [x["parameters"]["style"] for x in raw_data]
-data["parameter_height"] = [x["parameters"]["height"] for x in raw_data]
-data["parameter_engine"] = [x["parameters"]["engine"] for x in raw_data]
-data["median"] = [x["median"] for x in raw_data]
-data["p20"] = [x["p20_p80"][0] for x in raw_data]
-data["p80"] = [x["p20_p80"][1] for x in raw_data]
-print("dict")
-print(data)
-data = np.array(
+
+data = [
+    {
+        "parameter_mode": x["parameters"]["style"],
+        "parameter_height": x["parameters"]["height"],
+        "parameter_engine": x["parameters"]["engine"],
+        "median": x["median"],
+        "p20": x["p20_p80"][0],
+        "p80": x["p20_p80"][1],
+    }
+    for x in raw_data
+]
+
+dtype = np.dtype(
     [
-        (
-            data["parameter_mode"][i],
-            data["parameter_height"][i],
-            data["parameter_engine"][i],
-            data["median"][i],
-            data["p20"][i],
-            data["p80"][i],
-        )
-        for i in range(len(data["parameter_mode"]))
-    ],
-    dtype=[
         ("parameter_mode", "U10"),
         ("parameter_height", "i4"),
         ("parameter_engine", "U10"),
         ("median", "f"),
         ("p20", "f"),
         ("p80", "f"),
-    ],
+    ]
 )
+data = np.array(tuplify(data, dtype.names), dtype=dtype)
 print("np array")
 print(data)
 

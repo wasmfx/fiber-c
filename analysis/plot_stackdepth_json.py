@@ -104,6 +104,8 @@ for engine in ["d8", "wasmtime", "wizard"]:
 
     plt.legend(["asyncify", "wasmfx"], loc="upper right")
 
+    print(f"Writing stackdepth_{engine}.png")
     plt.savefig(f"stackdepth_{engine}.png")
+    print(f"Writing stackdepth_{engine}.pdf")
     plt.savefig(f"stackdepth_{engine}.pdf", format="pdf")
     plt.clf()

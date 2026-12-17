@@ -17,7 +17,7 @@ WIZARD_OPTIONS : "--ext:stack-switching --ext:gc --stack-size=65536 --mode=dyn -
 
 # SpiderMonkey
 SPIDERMONKEY_PATH : "/firefox/bin/js"
-SPIDERMONKEY_OPTIONS : "--wasm-compiler=optimizing -P wasm_stack_switching -m ~/benchtainer/fiber-c/spidermonkey-load.mjs --"
+SPIDERMONKEY_OPTIONS : "--wasm-compiler=optimizing -P wasm_stack_switching -m spidermonkey-load.mjs --"
 
 # List of benchmarks
 BENCHMARKS_FIBER_C : [
